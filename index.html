@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IT Basic Exam</title>
+  <style>
+    /* Background & Layout */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+    
+    /* Container Card */
+    .container {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+      width: 420px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Title */
+    h2 {
+      color: #2c3e50;
+      font-size: 26px;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+    
+    /* Labels */
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 10px;
+      text-align: left;
+      color: #2d3436;
+    }
+    
+    /* Input Fields */
+    input[type="text"] {
+      padding: 14px;
+      width: 100%;
+      margin-bottom: 20px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.6);
+      font-size: 15px;
+      color: #2c3e50;
+      transition: all 0.3s ease;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(142, 197, 252, 0.5);
+    }
+    
+    /* Buttons */
+    button {
+      padding: 12px 25px;
+      margin: 10px 5px 0;
+      border: none;
+      border-radius: 8px;
+      background: #6c5ce7;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    
+    button:hover {
+      background: #5e50d4;
+      transform: translateY(-2px);
+    }
+    
+    /* Exam Section */
+    #examSection {
+      display: none;
+      margin-top: 30px;
+    }
+    
+    /* Question Box */
+    .question {
+      margin: 20px 0;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.6);
+      border-left: 6px solid #6c5ce7;
+      border-radius: 10px;
+      text-align: left;
+      color: #2f3542;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Progress Text */
+    #progress {
+      font-size: 15px;
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 15px;
+    }
+    
+    /* Status Message */
+    #status {
+      font-weight: bold;
+      margin-top: 18px;
+      color: #0984e3;
+    }
+    
+    /* Timer Display */
+    #timer {
+      font-size: 17px;
+      color: #e74c3c;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+    
+    /* Final Result */
+    #result {
+      font-size: 22px;
+      margin-top: 30px;
+      font-weight: bold;
+      color: #00b894;
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>IT Basic Exam</h2>
+
+    <!-- Student enters name -->
+    <label for="studentName">Enter your name:</label>
+    <input type="text" id="studentName" required>
+
+    <!-- Start Exam -->
+    <button id="startBtn">Start Exam</button>
+    <div id="status">Waiting to start...</div>
+
+    <!-- Exam Questions -->
+    <div id="examSection">
+      <div id="timer">Time left: 60s</div>
+      <div id="progress"></div>
+      <div id="questionContainer"></div>
+      <button id="nextBtn">Next</button>
+      <button id="submitBtn" style="display:none;">Submit Exam</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const scriptURL = "https://shttps://script.google.com/macros/s/AKfycbzvNLmy-zCx7OT9IfqJoNXertW5z6nE5gjWLPIGUDAI3hOzMl5PPngZGKxIHQYCmX1S/execcript.google.com/macros/s/AKfycbyd-TW-o0rP-hoY6N8vs9AtyNrfUcbd4P4IpdTNs7Iivz6vPMEqf9r6sujmsSPueyWebQ/exec"; 
+    let questions = [];
+    let currentIndex = 0;
+    let answers = [];
+    let timer;
+    let timeLeft = 60;
+
+    const startBtn = document.getElementById("startBtn");
+    const statusDiv = document.getElementById("status");
+    const examSection = document.getElementById("examSection");
+    const questionContainer = document.getElementById("questionContainer");
+    const progressDiv = document.getElementById("progress");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultDiv = document.getElementById("result");
+
+    // Start Exam
+    startBtn.addEventListener("click", async () => {
+      const studentName = document.getElementById("studentName").value.trim();
+      if (!studentName) {
+        alert("Please enter your name before starting.");
+        return;
+      }
+
+      // Try fullscreen
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+
+      startBtn.style.display = "none";
+      statusDiv.textContent = "Exam in progress...";
+      examSection.style.display = "block";
+
+      try {
+        const res = await fetch(scriptURL);
+        const data = await res.json();
+
+        questions = data.questions.sort(() => Math.random() - 0.5); // shuffle
+        currentIndex = 0;
+        answers = [];
+
+        startTimer();
+        showQuestion();
+      } catch (err) {
+        statusDiv.textContent = "Error loading questions. Exam cancelled.";
+        examSection.style.display = "none";
+        console.error(err);
+      }
+    });
+
+    // Timer
+    function startTimer() {
+      timeLeft = 300;
+      timer = setInterval(() => {
+        document.getElementById("timer").textContent = `Time left: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          submitExam();
+        }
+        timeLeft--;
+      }, 1000);
+    }
+
+    // Show Question
+    function showQuestion() {
+      if (currentIndex >= questions.length) {
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline-block";
+        return;
+      }
+
+      const q = questions[currentIndex];
+      progressDiv.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      questionContainer.innerHTML = `
+        <div class="question">
+          <p><b>Q${currentIndex + 1}:</b> ${q.question}</p>
+          <input type="text" id="answerInput" placeholder="Your answer here" required>
+        </div>
+      `;
+    }
+
+    // Next Question
+    nextBtn.addEventListener("click", () => {
+      const ans = document.getElementById("answerInput").value.trim();
+      answers.push(ans || "");
+      currentIndex++;
+      showQuestion();
+    });
+
+    // Submit Exam
+    submitBtn.addEventListener("click", submitExam);
+
+    async function submitExam() {
+      clearInterval(timer);
+      const studentName = document.getElementById("studentName").value.trim();
+
+      // Calculate score
+      let score = 0;
+      answers.forEach((ans, i) => {
+        if (ans.toLowerCase() === questions[i].answer.toLowerCase()) {
+          score++;
+        }
+      });
+
+      // Save to Google Sheets
+      const payload = { name: studentName, answers, score };
+      try {
+        await fetch(scriptURL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Error saving:", err);
+      }
+
+      examSection.style.display = "none";
+      statusDiv.textContent = "Exam finished!";
+      resultDiv.textContent = `You scored ${score}/${questions.length}`;
+
+      // Exit fullscreen after finishing
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>
